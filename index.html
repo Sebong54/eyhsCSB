@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embedded & IoT Developer Portfolio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons 라이브러리 -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- 프리텐다드 서체 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+            transition: background-color 0.5s, color 0.5s;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6366f1;
+        }
+        .grid-bg {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+        }
+        .dark .grid-bg {
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        }
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(-5%); }
+            50% { transform: translateY(0); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 3s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen relative grid-bg overflow-x-hidden">
+
+    <!-- 인터랙티브 파티클 캔버스 -->
+    <canvas id="canvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0 opacity-80"></canvas>
+
+    <!-- 커스텀 토스트 알림창 -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- 네비게이션 헤더 -->
+    <header class="sticky top-0 z-40 backdrop-blur-md border-b bg-white/80 border-slate-200 dark:bg-slate-950/80 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-lg shadow-md bg-gradient-to-br from-indigo-500 to-teal-400 text-white dark:from-teal-400 dark:to-indigo-500 dark:text-slate-950">
+                    D
+                </div>
+                <span class="font-black tracking-wider text-xl font-mono">DEV.PORTFOLIO</span>
+            </div>
+
+            <nav class="flex items-center gap-6">
+                <a href="#about" class="hover:text-indigo-600 dark:hover:text-teal-400 font-semibold text-sm transition-colors hidden md:inline">Introduce</a>
+                <a href="#stack" class="hover:text-indigo-600 dark:hover:text-teal-400 font-semibold text-sm transition-colors hidden md:inline">Tech Stack</a>
+                <a href="#projects" class="hover:text-indigo-600 dark:hover:text-teal-400 font-semibold text-sm transition-colors hidden md:inline">Projects</a>
+                <a href="#terminal" class="hover:text-indigo-600 dark:hover:text-teal-400 font-semibold text-sm transition-colors hidden md:inline">Console</a>
+                <a href="#guestbook" class="hover:text-indigo-600 dark:hover:text-teal-400 font-semibold text-sm transition-colors hidden md:inline">Guestbook</a>
+                
+                <!-- 테마 토글 스위치 -->
+                <button 
+                    id="themeToggleBtn"
+                    class="p-2.5 rounded-full transition-all duration-300 hover:scale-110 shadow-lg bg-white text-indigo-600 border border-slate-200 dark:bg-slate-800 dark:text-yellow-400 dark:border-slate-700"
+                    title="테마 모드 변경"
+                >
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="max-w-6xl mx-auto px-6 py-12 relative z-10">
+
+        <!-- 히어로 프로필 섹션 -->
+        <section id="about" class="py-12 md:py-24 grid grid-cols-1 md:grid-cols-5 gap-12 items-center">
+            <div class="md:col-span-3 space-y-6 text-center md:text-left">
+                <span class="px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest inline-block bg-indigo-500/10 text-indigo-600 border border-indigo-500/20 dark:bg-teal-500/10 dark:text-teal-300 dark:border-teal-500/20">
+                    Embedded & IoT Architect
+                </span>
+                <h1 class="text-4xl md:text-6xl font-black tracking-tight leading-tight">
+                    아이디어를 <br />
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-teal-500 dark:from-teal-300 dark:via-emerald-400 dark:to-indigo-400">실체 있는 가치</span>로 만듭니다.
+                </h1>
+                <p class="text-base md:text-lg leading-relaxed max-w-xl text-slate-600 dark:text-slate-400">
+                    안녕하세요, 하드웨어 회로 설계와 유연한 소프트웨어 융합에 매료된 엔지니어입니다. 실시간 데이터 수집부터 웹 관제 서비스까지 끊김 없는 종단간(End-to-End) IoT 솔루션 실현을 지향합니다.
+                </p>
+                <div class="flex flex-wrap gap-4 pt-4 justify-center md:justify-start">
+                    <a href="#guestbook" class="px-6 py-3 rounded-xl font-bold transition-all hover:shadow-xl hover:-translate-y-1 bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-gradient-to-r dark:from-teal-400 dark:to-indigo-500 dark:text-slate-950">
+                        방명록 작성하기
+                    </a>
+                    <a href="#projects" class="px-6 py-3 rounded-xl font-bold border transition-all hover:-translate-y-1 border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">
+                        프로젝트 보기
+                    </a>
+                </div>
+            </div>
+
+            <!-- RPG 캐릭터 성장 보드 -->
+            <div class="md:col-span-2 flex justify-center">
+                <div class="relative w-full max-w-sm rounded-3xl p-6 shadow-2xl transition-all border bg-white border-slate-200 dark:bg-slate-900/90 dark:border-slate-800">
+                    <div class="flex items-center justify-between border-b pb-4 border-slate-150 dark:border-slate-800">
+                        <div class="flex items-center gap-3">
+                            <span class="text-4xl animate-bounce-slow">🧑‍💻</span>
+                            <div>
+                                <h3 class="font-extrabold text-lg text-slate-900 dark:text-white">개발자 프로필</h3>
+                                <p class="text-xs text-indigo-600 dark:text-teal-400 font-mono">Embedded Specialist</p>
+                            </div>
+                        </div>
+                        <span id="charLevel" class="text-xs font-mono font-black px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-teal-950 dark:text-teal-400">LV.17</span>
+                    </div>
+
+                    <!-- XP 진행 상태바 -->
+                    <div class="mt-4 space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-500 font-mono">기여도 XP</span>
+                            <span id="xpStatus" class="font-semibold font-mono text-indigo-600 dark:text-teal-400">1750 / 2000 XP</span>
+                        </div>
+                        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div id="xpBar" class="bg-gradient-to-r from-indigo-500 to-teal-400 dark:from-teal-400 dark:to-indigo-500 h-full rounded-full transition-all duration-500" style="width: 87.5%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 세부 스펙 차트 바 -->
+                    <div class="mt-6 space-y-4 text-xs font-medium">
+                        <!-- 스펙 1 -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between">
+                                <span>🐍 파이썬 & 알고리즘</span>
+                                <span class="font-mono text-indigo-600 dark:text-teal-400">LV.4</span>
+                            </div>
+                            <div class="w-full bg-slate-100 dark:bg-slate-950 h-1.5 rounded-full overflow-hidden">
+                                <div class="bg-indigo-500 dark:bg-teal-400 h-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <!-- 스펙 2 -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between">
+                                <span>⚛️ 웹 프론트엔드 (React / JS)</span>
+                                <span class="font-mono text-indigo-600 dark:text-teal-400">LV.3</span>
+                            </div>
+                            <div class="w-full bg-slate-100 dark:bg-slate-950 h-1.5 rounded-full overflow-hidden">
+                                <div class="bg-indigo-500 dark:bg-teal-400 h-full" style="width: 72%"></div>
+                            </div>
+                        </div>
+                        <!-- 스펙 3 -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between">
+                                <span>🔌 하드웨어 & IoT</span>
+                                <span class="font-mono text-indigo-600 dark:text-teal-400">LV.3</span>
+                            </div>
+                            <div class="w-full bg-slate-100 dark:bg-slate-950 h-1.5 rounded-full overflow-hidden">
+                                <div class="bg-indigo-500 dark:bg-teal-400 h-full" style="width: 65%"></div>
+                            </div>
+                        </div>
+                        <!-- 스펙 4 -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between">
+                                <span>⚡ 바이브 코딩</span>
+                                <span class="font-mono text-indigo-600 dark:text-teal-400">LV.4</span>
+                            </div>
+                            <div class="w-full bg-slate-100 dark:bg-slate-950 h-1.5 rounded-full overflow-hidden">
+                                <div id="specBarVibe" class="bg-indigo-500 dark:bg-teal-400 h-full transition-all duration-500" style="width: 90%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button 
+                        onclick="triggerGainXP()"
+                        class="w-full mt-6 py-2.5 rounded-xl font-bold text-xs font-mono transition-all border border-indigo-600/30 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-teal-500/20 dark:bg-teal-950/40 dark:text-teal-300 dark:hover:bg-teal-950"
+                    >
+                        + 기여 개발 프로세스 실행 (XP 획득)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 핵심 기술 스택 섹션 -->
+        <section id="stack" class="py-16 border-t border-slate-200 dark:border-slate-800">
+            <div class="text-center max-w-xl mx-auto mb-12">
+                <h2 class="text-3xl font-black tracking-tight mb-3">Key Interests & Stack</h2>
+                <p class="text-slate-600 dark:text-slate-400">안정적이고 최적화된 설계를 위해 주로 집중하는 기술 요소들입니다.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 하드웨어 -->
+                <div class="p-6 rounded-2xl border bg-white border-slate-200 hover:border-indigo-500 dark:bg-slate-900/60 dark:border-slate-800 dark:hover:border-teal-500/40 transition-all duration-300">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">🔌</span>
+                        <h3 class="text-lg font-bold">하드웨어 & IoT</h3>
+                    </div>
+                    <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 mb-4">
+                        ESP32, STM32 등의 마이크로컨트롤러 환경에서 인터럽트 및 저전력 기법을 사용해 높은 효율의 하드웨어 센서 무선 취합 솔루션을 제작합니다.
+                    </p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">ESP32</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">I2C/SPI</span>
+                    </div>
+                </div>
+
+                <!-- 바이브 코딩 -->
+                <div class="p-6 rounded-2xl border bg-white border-slate-200 hover:border-indigo-500 dark:bg-slate-900/60 dark:border-slate-800 dark:hover:border-teal-500/40 transition-all duration-300">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">⚡</span>
+                        <h3 class="text-lg font-bold">바이브 코딩</h3>
+                    </div>
+                    <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 mb-4">
+                        최신 LLM 모델과의 최적 협업 템플릿을 이해하여 복잡한 로직 및 모듈을 놀라울 정도의 속도로 정교하게 프로토타이핑하는 흐름 제어 능력을 갖추고 있습니다.
+                    </p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Rapid Proto</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">LLM Prompt</span>
+                    </div>
+                </div>
+
+                <!-- 프론트엔드 -->
+                <div class="p-6 rounded-2xl border bg-white border-slate-200 hover:border-indigo-500 dark:bg-slate-900/60 dark:border-slate-800 dark:hover:border-teal-500/40 transition-all duration-300">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">💻</span>
+                        <h3 class="text-lg font-bold">인터랙티브 웹 프론트</h3>
+                    </div>
+                    <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 mb-4">
+                        수집되는 다량의 센서 시계열 데이터를 지연 없이 실시간 웹 차트와 3D 시각화 모듈을 통해 관리자에게 표현할 수 있는 고성능 대시보드를 빌드합니다.
+                    </p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">VanillaJS</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">TailwindCSS</span>
+                    </div>
+                </div>
+
+                <!-- 네트워크 -->
+                <div class="p-6 rounded-2xl border bg-white border-slate-200 hover:border-indigo-500 dark:bg-slate-900/60 dark:border-slate-800 dark:hover:border-teal-500/40 transition-all duration-300">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">📡</span>
+                        <h3 class="text-lg font-bold">IoT 네트워크 프로토콜</h3>
+                    </div>
+                    <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 mb-4">
+                        기기 연동 속도 및 페이로드 부하를 최소화하기 위해 MQTT Broker 및 비동기 WebSockets 구조를 도입해 신뢰성 높은 메시징 환경을 확보합니다.
+                    </p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">MQTT</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">WebSocket</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 프로젝트 리스트 섹션 -->
+        <section id="projects" class="py-16 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12">
+                <div>
+                    <h2 class="text-3xl font-black tracking-tight mb-2">Projects Showcase</h2>
+                    <p class="text-slate-600 dark:text-slate-400">아이디어를 바탕으로 실제 하드웨어 및 대시보드 구조물로 빌드해낸 결과물입니다.</p>
+                </div>
+                <span class="text-sm font-semibold mt-4 md:mt-0 text-indigo-600 dark:text-teal-400 animate-pulse">
+                    ● 실시간 로직 시뮬레이션 지원
+                </span>
+            </div>
+
+            <!-- 카드 레이아웃 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- 프로젝트 1 -->
+                <div class="flex flex-col justify-between p-6 rounded-3xl border bg-white border-slate-200 hover:border-indigo-500 dark:bg-slate-900/50 dark:border-slate-800 dark:hover:border-teal-500/40 transition-all duration-300">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-4xl">🏡</span>
+                            <span class="text-[10px] font-bold font-mono px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 dark:bg-slate-850 dark:text-teal-300">Smart Home</span>
+                        </div>
+                        <h3 class="text-lg font-bold">공기질 측정 & 환기 스마트 홈</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            ESP32 센서가 실시간 미세먼지(PM2.5)와 CO2 농도를 무선 관제 서버로 보고하고, 특정 오염 농도를 초과 시 서보모터 댐퍼를 열어 자동 공기 청정 연동을 실행합니다.
+                        </p>
+                    </div>
+                    <div class="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                        <span class="text-[10px] font-mono text-emerald-500 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span> ONLINE
+                        </span>
+                        <button onclick="openModal('mealModal')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white dark:bg-teal-400 dark:text-slate-950 hover:opacity-90">
+                            식단 운동 분석 AI 실행
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 프로젝트 2 -->
+                <div class="flex flex-col justify-between p-6 rounded-3xl border bg-white border-slate-200 hover:border-indigo-500 dark:bg-slate-900/50 dark:border-slate-800 dark:hover:border-teal-500/40 transition-all duration-300">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-4xl">🎟️</span>
+                            <span class="text-[10px] font-bold font-mono px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 dark:bg-slate-850 dark:text-teal-300">Realtime Queue</span>
+                        </div>
+                        <h3 class="text-lg font-bold">축제 부스 원격 예약 발송 루프</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            각 대기열에 발생하는 정체를 획기적으로 개선하기 위해, QR 및 모바일을 통한 간편 원격 대기 상태 예약과 예약 상태 자동 문자 연동 파이프라인을 구축했습니다.
+                        </p>
+                    </div>
+                    <div class="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                        <span class="text-[10px] font-mono text-emerald-500 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span> ONLINE
+                        </span>
+                        <button onclick="openModal('festivalModal')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white dark:bg-teal-400 dark:text-slate-950 hover:opacity-90">
+                            가상 부스 예약 신청
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 프로젝트 3 -->
+                <div class="flex flex-col justify-between p-6 rounded-3xl border bg-white border-slate-200 hover:border-indigo-500 dark:bg-slate-900/50 dark:border-slate-800 dark:hover:border-teal-500/40 transition-all duration-300">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-4xl">☔</span>
+                            <span class="text-[10px] font-bold font-mono px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 dark:bg-slate-850 dark:text-teal-300">Smart Storage</span>
+                        </div>
+                        <h3 class="text-lg font-bold">NFC 클라우드 공유 우산 보관함</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            학생증 RFID 보드를 태그 시 보관함 잠금 전용 솔레노이드 밸브가 개방되며 우산 고유 ID 대여 상태가 클라우드 웹 DB로 실시간 매핑 기록되는 IoT 보관함입니다.
+                        </p>
+                    </div>
+                    <div class="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                        <span class="text-[10px] font-mono text-emerald-500 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span> ACTIVE
+                        </span>
+                        <button onclick="openModal('umbrellaModal')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white dark:bg-teal-400 dark:text-slate-950 hover:opacity-90">
+                            NFC 태그 시뮬레이션
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 모달 1: AI 식단 영양 시뮬레이션 -->
+        <div id="mealModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+            <div class="bg-slate-900 text-slate-100 border border-indigo-500/35 rounded-2xl w-full max-w-sm flex flex-col overflow-hidden shadow-2xl">
+                <div class="p-4 border-b border-slate-800 bg-slate-950/80 flex justify-between items-center">
+                    <span class="text-xs font-mono font-bold text-indigo-400 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 bg-indigo-500 rounded-full animate-ping"></span> AI_Nutritionist_Module.exe
+                    </span>
+                    <button onclick="closeModal('mealModal')" class="text-slate-400 hover:text-white transition-colors">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="p-3 bg-slate-950 rounded-xl space-y-1.5 border border-slate-800">
+                        <div class="flex justify-between items-center text-xs font-extrabold text-slate-300">
+                            <span>오늘의 추천 영양 식단</span>
+                            <span class="text-emerald-400">740 Kcal</span>
+                        </div>
+                        <p class="text-xs text-slate-400 font-mono">잡곡밥, 전골 불고기, 부추겉절이, 백김치, 과일 주스</p>
+                    </div>
+                    <div class="p-3 bg-slate-950 rounded-xl text-xs leading-relaxed text-slate-300 border border-slate-800">
+                        <span class="font-bold text-indigo-400 font-mono block mb-1">🤖 AI 영양 보완 가이드</span>
+                        불고기를 통한 질 좋은 단백질 섭취 효율을 극대화하기 위해 식후 20분 내 비타민 C 섭취를 추천합니다.
+                    </div>
+                    <button id="aiBtn" onclick="runAiRecommendSim()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 font-bold rounded-xl text-xs transition-colors">
+                        칼로리 최적 맞춤 운동 루틴 질의
+                    </button>
+                    <p id="aiResult" class="text-xs font-semibold text-center text-emerald-400 min-h-[1.5rem] mt-2"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 모달 2: 원격 부스 예약 시뮬레이션 -->
+        <div id="festivalModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+            <div class="bg-slate-900 text-slate-100 border border-indigo-500/35 rounded-2xl w-full max-w-sm flex flex-col overflow-hidden shadow-2xl">
+                <div class="p-4 border-b border-slate-800 bg-slate-950/80 flex justify-between items-center">
+                    <span class="text-xs font-mono font-bold text-indigo-400 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 bg-indigo-500 rounded-full animate-ping"></span> QueueManager_v1.0.exe
+                    </span>
+                    <button onclick="closeModal('festivalModal')" class="text-slate-400 hover:text-white transition-colors">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="p-6 space-y-4 text-xs">
+                    <div class="space-y-1">
+                        <label class="text-slate-400 text-[10px] uppercase font-mono">체험 대상 가상 부스</label>
+                        <select id="boothSelect" onchange="onBoothChange()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-white font-semibold">
+                            <option value="room1">🔑 미스터리 추리 방탈출 부스</option>
+                            <option value="room2">📸 네컷 전용 인생 미니 스튜디오</option>
+                            <option value="room3">🎮 VR 하이엔드 모션 시뮬레이터</option>
+                        </select>
+                    </div>
+                    <div class="p-4 bg-slate-950 rounded-xl text-center space-y-1.5 border border-slate-800">
+                        <p class="text-[10px] text-slate-400 uppercase font-mono">현재 수집된 예약 건수</p>
+                        <p id="queueCount" class="text-4xl font-black text-indigo-400 font-mono">14 팀</p>
+                        <p id="queueTime" class="text-[10px] text-slate-500">대기 혼잡도 : 예상 대기 70분</p>
+                    </div>
+                    <button onclick="triggerQueueReserve()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 font-bold rounded-xl transition-colors">
+                        모바일 대기 티켓 가상 전송
+                    </button>
+                    <p id="queueResult" class="text-xs text-center text-emerald-400 font-semibold min-h-[1.5rem] mt-2"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 모달 3: IoT 공유 우산함 NFC RFID 시뮬레이션 -->
+        <div id="umbrellaModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+            <div class="bg-slate-900 text-slate-100 border border-indigo-500/35 rounded-2xl w-full max-w-sm flex flex-col overflow-hidden shadow-2xl">
+                <div class="p-4 border-b border-slate-800 bg-slate-950/80 flex justify-between items-center">
+                    <span class="text-xs font-mono font-bold text-indigo-400 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 bg-indigo-500 rounded-full animate-ping"></span> RFID_Locker_Core.exe
+                    </span>
+                    <button onclick="closeModal('umbrellaModal')" class="text-slate-400 hover:text-white transition-colors">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="p-6 space-y-4 text-xs">
+                    <!-- OLED 가상 화면 -->
+                    <div class="bg-black/80 p-4 rounded-xl border-2 border-slate-800 font-mono text-emerald-400 space-y-1">
+                        <p class="text-[10px] text-slate-500">[ 가상 LCD 모듈 상태 ]</p>
+                        <p id="oledLine1" class="text-white font-bold mt-2">NFC TAG READY...</p>
+                        <p id="oledLine2" class="text-emerald-500">LOCK STATUS: CLOSED</p>
+                    </div>
+                    <!-- 태그 버튼 -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="simulateNfcTag('20311', '대여')" class="p-3 bg-slate-950 hover:bg-slate-800 rounded-xl border border-slate-800 hover:border-indigo-500 text-left transition-all">
+                            <p class="font-extrabold text-white">카드 #20311</p>
+                            <p class="text-[10px] text-slate-400">우산 신규 대여</p>
+                        </button>
+                        <button onclick="simulateNfcTag('20412', '반납')" class="p-3 bg-slate-950 hover:bg-slate-800 rounded-xl border border-slate-800 hover:border-indigo-500 text-left transition-all">
+                            <p class="font-extrabold text-white">카드 #20412</p>
+                            <p class="text-[10px] text-slate-400">우산 정상 반납</p>
+                        </button>
+                    </div>
+                    <!-- 로그 박스 -->
+                    <div class="space-y-1">
+                        <p class="text-[10px] text-slate-400 font-mono uppercase">Locker Live Logs</p>
+                        <div id="lockerLogs" class="p-3 bg-slate-950 rounded-lg h-24 overflow-y-auto font-mono text-[10px] text-slate-400 space-y-1 border border-slate-800">
+                            <div>[SYS] Locker connection active.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 인터랙티브 개발자 터미널 섹션 -->
+        <section id="terminal" class="py-16 border-t border-slate-200 dark:border-slate-800">
+            <div class="text-center max-w-xl mx-auto mb-12">
+                <h2 class="text-3xl font-black tracking-tight mb-3">Interactive Terminal</h2>
+                <p class="text-slate-600 dark:text-slate-400">키보드를 이용해 가상 시스템의 정밀 내부 스펙과 기능을 탐지할 수 있습니다.</p>
+            </div>
+
+            <div class="max-w-3xl mx-auto rounded-2xl border bg-slate-950 border-slate-800 text-slate-200 overflow-hidden shadow-2xl">
+                <div class="bg-slate-950 px-4 py-3 flex items-center justify-between border-b border-slate-800">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                        <span class="text-xs font-mono text-slate-400 pl-2">guest@dev-portfolio: ~</span>
+                    </div>
+                    <i data-lucide="terminal" class="w-4 h-4 text-slate-400"></i>
+                </div>
+                <div id="terminalBody" class="p-5 h-80 overflow-y-auto font-mono text-xs sm:text-sm space-y-2 text-emerald-400 leading-relaxed">
+                    <p class="text-slate-400">Device Monitor System v2.6 // Connection Secure.</p>
+                    <p class="text-slate-400">모든 명령어를 탐색하려면 <span class="text-indigo-400 font-bold">'help'</span> 를 입력 후 엔터를 치세요.</p>
+                </div>
+                <div class="bg-slate-900/60 p-3 border-t border-slate-800 flex items-center gap-2">
+                    <span class="font-mono text-xs font-bold text-indigo-400 pl-2">shell$</span>
+                    <input 
+                        type="text" 
+                        id="terminalInput" 
+                        class="flex-1 bg-transparent border-none text-white outline-none focus:ring-0 font-mono text-xs sm:text-sm"
+                        placeholder="이곳에 명령어를 입력하세요..."
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+        </section>
+
+        <!-- 로컬 스토리지 데이터 방명록 -->
+        <section id="guestbook" class="py-16 border-t border-slate-200 dark:border-slate-800">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                
+                <!-- 폼 파트 -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div>
+                        <h2 class="text-3xl font-black tracking-tight mb-2">Guestbook</h2>
+                        <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+                            방문 소감이나 개발 피드백을 남겨주시면 브라우저 내부 스토리지에 바로 기록되어 최적 피드로 동기화됩니다.
+                        </p>
+                    </div>
+
+                    <form id="guestbookForm" onsubmit="handlePostMessage(event)" class="p-6 rounded-3xl border bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800 space-y-4 shadow-sm">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1">
+                                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">이름 또는 닉네임</label>
+                                <input 
+                                    type="text" 
+                                    id="inputName" 
+                                    required 
+                                    class="w-full px-4 py-2.5 rounded-xl text-xs outline-none bg-slate-50 border border-slate-200 text-slate-900 focus:border-indigo-500 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-100 dark:focus:border-teal-400"
+                                    placeholder="예: 홍길동"
+                                >
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">소속 / 역할</label>
+                                <input 
+                                    type="text" 
+                                    id="inputRole" 
+                                    required 
+                                    class="w-full px-4 py-2.5 rounded-xl text-xs outline-none bg-slate-50 border border-slate-200 text-slate-900 focus:border-indigo-500 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-100 dark:focus:border-teal-400"
+                                    placeholder="예: 백엔드 개발자"
+                                >
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">응원 메시지 내용</label>
+                            <textarea 
+                                id="inputText" 
+                                required 
+                                rows="3" 
+                                class="w-full px-4 py-2.5 rounded-xl text-xs outline-none bg-slate-50 border border-slate-200 text-slate-900 focus:border-indigo-500 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-100 dark:focus:border-teal-400 resize-none"
+                                placeholder="응원하는 메시지를 남겨보세요..."
+                            ></textarea>
+                        </div>
+                        <button 
+                            type="submit" 
+                            class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs dark:bg-gradient-to-r dark:from-teal-400 dark:to-indigo-500 dark:text-slate-950 transition-colors"
+                        >
+                            방명록 게시하기 🚀
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 피드 출력 파트 -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-200 dark:border-slate-800">
+                        <span class="font-bold text-sm flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-4 h-4 text-indigo-500"></i> 피드 메시지 월
+                        </span>
+                        <button onclick="clearGuestbookFeed()" class="text-[10px] text-red-500 hover:underline">방명록 목록 전체 삭제</button>
+                    </div>
+                    <div id="guestbookFeed" class="space-y-4 max-h-96 overflow-y-auto pr-1">
+                        <!-- 동적으로 메시지가 채워지는 영역 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 푸터 단면 -->
+    <footer class="border-t py-12 mt-12 bg-slate-100 border-slate-200 text-slate-500 dark:bg-slate-950 dark:border-slate-900 dark:text-slate-500">
+        <div class="max-w-6xl mx-auto px-6 text-center space-y-4">
+            <p class="font-bold text-sm tracking-widest font-mono">© 2026 PORTFOLIO. ALL RIGHTS RESERVED.</p>
+            <p class="text-xs">
+                본 웹페이지는 순수 바닐라 자바스크립트 모듈로 설계되었으며, 브라우저 스토리지 데이터 보존 테스팅을 지원합니다.
+            </p>
+        </div>
+    </footer>
+
+    <!-- 모든 브라우저 렌더링 후 가동될 메인 코어 자바스크립트 -->
+    <script>
+        // --- 1. 테마 관리 엔진 (Dark / Light Mode) ---
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+            lucide.createIcons();
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            showToast(isDark ? '다크 모드로 전환되었습니다 🌙' : '라이트 모드로 전환되었습니다 ☀️');
+        });
+
+        // --- 2. 파티클 애니메이션 캔버스 (클래스 구조) ---
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.7;
+                this.vy = (Math.random() - 0.5) * 0.7;
+                this.radius = Math.random() * 2 + 1;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                const isDark = document.documentElement.classList.contains('dark');
+                ctx.fillStyle = isDark ? 'rgba(45, 212, 191, 0.4)' : 'rgba(99, 102, 241, 0.3)';
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            const particleCount = Math.min(60, Math.floor((canvas.width * canvas.height) / 16000));
+            for (let i = 0; i < particleCount; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function drawConnections() {
+            const maxDistance = 120;
+            const isDark = document.documentElement.classList.contains('dark');
+            for (let i = 0; i < particlesArray.length; i++) {
+                for (let j = i + 1; j < particlesArray.length; j++) {
+                    const dx = particlesArray[i].x - particlesArray[j].x;
+                    const dy = particlesArray[i].y - particlesArray[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < maxDistance) {
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+                        ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
+                        const alpha = (1 - dist / maxDistance) * 0.15;
+                        ctx.strokeStyle = isDark ? `rgba(45, 212, 191, ${alpha})` : `rgba(99, 102, 241, ${alpha})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particlesArray.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            drawConnections();
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // --- 3. 커스텀 토스트 알림창 출력 엔진 ---
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = "bg-indigo-600 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-2 transform translate-y-2 opacity-0 transition-all duration-300 pointer-events-auto text-xs font-semibold";
+            toast.innerHTML = `<span>✨</span><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // --- 4. RPG 레벨업 & XP 시뮬레이션 ---
+        let currentXP = 1750;
+        let currentLV = 17;
+
+        function triggerGainXP() {
+            currentXP += 150;
+            if (currentXP >= 2000) {
+                currentLV += 1;
+                currentXP = currentXP - 2000;
+                document.getElementById('charLevel').innerText = `LV.${currentLV}`;
+                showToast(`LEVEL UP! 개발 능력이 강화되었습니다. [현재 LV.${currentLV}] 🎉`);
+                // 바이브 스펙 추가 상승 애니메이션
+                document.getElementById('specBarVibe').style.width = '100%';
+            } else {
+                showToast("포트폴리오 설계 검증 경험치 +150 XP를 확보했습니다! 🚀");
+            }
+            document.getElementById('xpStatus').innerText = `${currentXP} / 2000 XP`;
+            document.getElementById('xpBar').style.width = `${(currentXP / 2000) * 100}%`;
+        }
+
+        // --- 5. 모달 오픈/클로즈 통합 유틸리티 ---
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // --- 6. 대기열 부스 예약 시뮬레이션 제어 ---
+        function onBoothChange() {
+            const select = document.getElementById('boothSelect');
+            const queueCount = document.getElementById('queueCount');
+            const queueTime = document.getElementById('queueTime');
+            
+            if (select.value === 'room1') {
+                queueCount.innerText = "14 팀";
+                queueTime.innerText = "대기 혼잡도 : 예상 대기 70분";
+            } else if (select.value === 'room2') {
+                queueCount.innerText = "3 팀";
+                queueTime.innerText = "대기 혼잡도 : 예상 대기 15분";
+            } else {
+                queueCount.innerText = "1 팀";
+                queueTime.innerText = "대기 혼잡도 : 예상 대기 5분 (쾌적)";
+            }
+        }
+
+        function triggerQueueReserve() {
+            const result = document.getElementById('queueResult');
+            result.innerText = "🔄 가상 대기 토큰 암호화 구성 중...";
+            setTimeout(() => {
+                result.innerText = "✅ 가상 모바일 입장 알림표 발송 성공!";
+                showToast("가상 대기 등록 프로세스가 성공했습니다.");
+            }, 1000);
+        }
+
+        // --- 7. AI 추천 운동 시뮬레이션 제어 ---
+        function runAiRecommendSim() {
+            const result = document.getElementById('aiResult');
+            const btn = document.getElementById('aiBtn');
+            btn.disabled = true;
+            result.innerText = "🤖 가상 칼로리 연소 계수 연산 중...";
+            
+            setTimeout(() => {
+                const routines = [
+                    "🏃 유산소 산책 및 자전거 라이딩 30분을 권장합니다.",
+                    "💪 전신 맨몸 스쿼트 3세트 및 코어 플랭크 연계를 권장합니다.",
+                    "🧘 상하체 정밀 전신 스트레칭 루프 20분을 권장합니다."
+                ];
+                result.innerText = routines[Math.floor(Math.random() * routines.length)];
+                btn.disabled = false;
+                showToast("AI 영양 설계 결과가 수신되었습니다.");
+            }, 1000);
+        }
+
+        // --- 8. NFC 태그 모의 작동 제어 ---
+        function simulateNfcTag(cardId, type) {
+            const l1 = document.getElementById('oledLine1');
+            const l2 = document.getElementById('oledLine2');
+            const logBox = document.getElementById('lockerLogs');
+            
+            l1.innerText = "READING DATA...";
+            setTimeout(() => {
+                l1.innerText = `ID: ${cardId} VERIFIED`;
+                if (type === '대여') {
+                    l2.innerText = "LOCK STATUS: SLID OPEN";
+                    logBox.innerHTML = `<div>[${new Date().toLocaleTimeString()}] 카드 #${cardId} 우산 대여 개방</div>` + logBox.innerHTML;
+                    showToast("대여 잠금 해제가 실행되었습니다.");
+                } else {
+                    l2.innerText = "LOCK STATUS: SECURE LOCK";
+                    logBox.innerHTML = `<div>[${new Date().toLocaleTimeString()}] 카드 #${cardId} 우산 정상 수거 반납</div>` + logBox.innerHTML;
+                    showToast("반납 데이터 전산 입력 성공!");
+                }
+            }, 800);
+        }
+
+        // --- 9. 가상 셸 터미널 프롬프트 엔진 ---
+        const termInput = document.getElementById('terminalInput');
+        const termBody = document.getElementById('terminalBody');
+
+        termInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = termInput.value.trim().toLowerCase();
+                if (cmd !== "") {
+                    handleShellCommand(cmd);
+                    termInput.value = "";
+                }
+            }
+        });
+
+        function termPrint(text, isHtml = false) {
+            const p = document.createElement('p');
+            if (isHtml) {
+                p.innerHTML = text;
+            } else {
+                p.innerText = text;
+            }
+            termBody.appendChild(p);
+            termBody.scrollTop = termBody.scrollHeight;
+        }
+
+        function handleShellCommand(cmd) {
+            termPrint(`shell$ ${cmd}`);
+            switch(cmd) {
+                case 'help':
+                    termPrint(`사용 가능한 셸 명령어 가이드:
+- neofetch  : 디바이스 전산 아키텍처 및 시스템 세부 데이터 로드
+- about     : 핵심 개발 이념 및 성향 정보 확인
+- projects  : 가용 개발 포트폴리오 프로젝트 요약본 로드
+- clear     : 터미널 디스플레이 화면 정렬 청소
+- bulgogi   : 영양 보완 기원 이스터에그 모형 가동`);
+                    break;
+                case 'clear':
+                    termBody.innerHTML = '';
+                    break;
+                case 'neofetch':
+                    termPrint(`
+<span class="text-indigo-400">      .---.      </span> <span class="text-white font-bold">host@embedded-dev-os</span>
+-----------------------------
+<span class="text-indigo-400">     /     \\     </span> <span class="text-indigo-400">OS</span>: Developer Core v2.6 (Vanilla Edition)
+<span class="text-indigo-400">     \\_.._/      </span> <span class="text-indigo-400">Arch</span>: ARM Cortex-M4 / ESP32 Base
+<span class="text-indigo-400">     /  _  \\     </span> <span class="text-indigo-400">Shell</span>: bash (Vanilla Engine)
+<span class="text-indigo-400">    /  / \\  \\    </span> <span class="text-indigo-400">IDE</span>: Visual Studio Code & Vim
+<span class="text-indigo-400">   /  /   \\  \\   </span> <span class="text-indigo-400">Target</span>: Automation Hardware Solutions
+ '---'     '---' 
+`, true);
+                    break;
+                case 'about':
+                    termPrint(`개발자 지향성:
+- 전원 및 저전력 하드웨어 인프라 제어 설계 최적화
+- 데이터 레이어 지연 해소를 위한 초경량 웹소켓 통신 설계
+- 직관적인 유저 모니터링 반응형 대시보드 구축`);
+                    break;
+                case 'projects':
+                    termPrint(`실시간 추적 프로토타입 상태:
+1. 스마트 홈 실내 환기 자동 순환 솔루션
+2. 모바일 실시간 웨이팅 토크 관리 모듈
+3. 클라우드 연계형 무선 RFID 보관 관리함`);
+                    break;
+                case 'bulgogi':
+                    termPrint(`
+<span class="text-yellow-400">      (__)     === 영양 불고기 이스터에그 ===</span>
+<span class="text-yellow-400">      (oo)     든든한 고단백 설계로, </span>
+<span class="text-yellow-400">   /------\\/   오늘의 코딩 생산성 극대화를 약속합니다.</span>
+<span class="text-yellow-400">  / |    ||   </span>
+<span class="text-yellow-400"> *  ||---||   [가상 소환 성공 : 🐃]</span>
+`, true);
+                    showToast("영양 식단 응원 마스코트가 소환되었습니다. 🐂");
+                    break;
+                default:
+                    termPrint(`bash: command not found: ${cmd}. 존재하지 않는 지시어입니다. 'help'를 입력하세요.`);
+            }
+        }
+
+        // --- 10. 방명록 로컬스토리지 핸들링 엔진 ---
+        function handlePostMessage(e) {
+            e.preventDefault();
+            const nameEl = document.getElementById('inputName');
+            const roleEl = document.getElementById('inputRole');
+            const textEl = document.getElementById('inputText');
+
+            const newMsg = {
+                id: Date.now(),
+                name: nameEl.value,
+                role: roleEl.value,
+                text: textEl.value,
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            let messages = JSON.parse(localStorage.getItem('guestMessages') || '[]');
+            messages.unshift(newMsg);
+            localStorage.setItem('guestMessages', JSON.stringify(messages));
+
+            nameEl.value = '';
+            roleEl.value = '';
+            textEl.value = '';
+
+            renderGuestMessages();
+            showToast("방명록 피드 등록 성공! 🎉");
+        }
+
+        function renderGuestMessages() {
+            const feed = document.getElementById('guestbookFeed');
+            let messages = JSON.parse(localStorage.getItem('guestMessages') || '[]');
+
+            // 기본 데이터 로딩
+            if (messages.length === 0) {
+                messages = [
+                    {
+                        id: 1,
+                        name: "프로젝트 파트너",
+                        role: "PM",
+                        text: "바이브 코딩이라는 흐름 제어력이 돋보입니다! 다음 IoT 프로토타입 협력 시 시너지 효과가 크게 기대됩니다.",
+                        date: "2026-05-28"
+                    },
+                    {
+                        id: 2,
+                        name: "시스템 엔지니어",
+                        role: "Embedded Developer",
+                        text: "ESP32와 웹소켓 대시보드를 직접 설계하고 구동하는 흐름이 군더더기 없이 우수하고 탄탄하네요.",
+                        date: "2026-05-29"
+                    }
+                ];
+                localStorage.setItem('guestMessages', JSON.stringify(messages));
+            }
+
+            feed.innerHTML = '';
+            messages.forEach(m => {
+                const card = document.createElement('div');
+                card.className = "bg-white border border-slate-200 dark:bg-slate-900/40 dark:border-slate-800 p-5 rounded-2xl space-y-2 relative shadow-sm";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="space-y-0.5">
+                            <span class="font-bold text-sm text-slate-800 dark:text-white">${m.name}</span>
+                            <span class="text-[9px] bg-slate-100 border border-slate-200 text-slate-500 dark:bg-slate-950 dark:border-slate-850 dark:text-slate-400 px-2 py-0.5 rounded-full font-semibold ml-2 font-mono">${m.role}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-[10px] text-slate-400 dark:text-slate-500">${m.date}</span>
+                            <button onclick="deleteGuestMessage(${m.id})" class="text-slate-400 hover:text-red-500 transition-colors" title="삭제">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${m.text}</p>
+                `;
+                feed.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function deleteGuestMessage(id) {
+            let messages = JSON.parse(localStorage.getItem('guestMessages') || '[]');
+            messages = messages.filter(m => m.id !== id);
+            localStorage.setItem('guestMessages', JSON.stringify(messages));
+            renderGuestMessages();
+            showToast("메시지가 피드에서 완전히 정리되었습니다.");
+        }
+
+        function clearGuestbookFeed() {
+            localStorage.removeItem('guestMessages');
+            renderGuestMessages();
+            showToast("모든 방명록 목록이 성공적으로 청소되었습니다.");
+        }
+
+        // --- 11. 최종 실행 진입점 ---
+        window.onload = function() {
+            initTheme();
+            resizeCanvas();
+            animate();
+            renderGuestMessages();
+        }
+    </script>
+</body>
+</html>
